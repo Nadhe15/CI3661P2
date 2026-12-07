@@ -53,6 +53,53 @@ cumple_condicion(Car >= Val, M) :-
     number(Val),
     V >= Val.
 
-% parte de la dcg (pendiente)
-leer_consulta(_, _) :-
-    fail.
+% reconoce una consulta en espanol mediante dcg y devuelve el termino correspondiente
+leer_consulta(Texto, Consulta) :-
+    tokenizar_consulta(Texto, Tokens),
+    once(phrase(consulta_dcg(Consulta), Tokens)).
+
+% convierte el texto a minusculas, separa palabras y transforma numeros y atomos
+tokenizar_consulta(Texto, Tokens) :-
+    string_lower(Texto, Bajo),
+    split_string(Bajo, " \t\r\n", " \t\r\n", Palabras0),
+    exclude(==(""), Palabras0, Palabras),
+    maplist(palabra_a_token, Palabras, Tokens).
+
+palabra_a_token(W, N) :-
+    number_string(N, W),
+    % corte rojo: si el token es numerico se evita generar tambien una version como atomo
+    !.
+palabra_a_token(W, A) :-
+    atom_string(A, W).
+
+% gramatica dcg para los cinco formatos de consulta
+consulta_dcg(ternas(M))     --> [ternas, con], nombre_dcg(M).
+consulta_dcg(puentes(M, B)) --> [puentes, de], nombre_dcg(M), [a], nombre_dcg(B).
+consulta_dcg(cadena(X, Y))  --> [cadena, de], nombre_dcg(X), [a], nombre_dcg(Y).
+consulta_dcg(cartas(Cond))  --> [cartas, con], cond_o(Cond).
+consulta_dcg(cuantas(Cond)) --> palabra_cuantas, [cartas, con], cond_o(Cond).
+
+palabra_cuantas --> [cuantas].
+palabra_cuantas --> ['cuántas'].
+
+nombre_dcg(N) --> [N], { atom(N) }.
+
+% niveles de precedencia sin recursion por la izquierda: no > y > o
+cond_o(C1 o C2) --> cond_y(C1), [o], cond_o(C2).
+cond_o(C)       --> cond_y(C).
+
+cond_y(C1 y C2) --> cond_no(C1), [y], cond_y(C2).
+cond_y(C)       --> cond_no(C).
+
+cond_no(no C)   --> [no], cond_no(C).
+cond_no(C)      --> cond_simple(C).
+
+cond_simple(Car > Val) --> caracteristica_dcg(Car), [mayor, que], valor_dcg(Val).
+cond_simple(Car < Val) --> caracteristica_dcg(Car), [menor, que], valor_dcg(Val).
+cond_simple(Car = Val) --> caracteristica_dcg(Car), valor_dcg(Val).
+
+caracteristica_dcg(nivel)    --> [nivel].
+caracteristica_dcg(atributo) --> [atributo].
+caracteristica_dcg(poder)    --> [poder].
+
+valor_dcg(V) --> [V], { number(V) ; atom(V) }.
