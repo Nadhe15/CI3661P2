@@ -1,0 +1,8 @@
+# Archivos temporales
+*.swp
+*~
+tmp_*.pl
+
+# archivos que no se suben
+proyecto2-1.pdf
+PARA_SAMUEL.md
