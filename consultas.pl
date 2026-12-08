@@ -55,6 +55,7 @@ cumple_condicion(Car >= Val, M) :-
 
 % reconoce una consulta en espanol mediante dcg y devuelve el termino correspondiente
 leer_consulta(Texto, Consulta) :-
+    once((string(Texto) ; atom(Texto))),
     tokenizar_consulta(Texto, Tokens),
     once(phrase(consulta_dcg(Consulta), Tokens)).
 
@@ -72,6 +73,17 @@ palabra_a_token(W, N) :-
 palabra_a_token(W, A) :-
     atom_string(A, W).
 
+% palabras reservadas de la gramatica que no deben aceptarse como nombres o valores sueltos
+palabra_reservada(y).
+palabra_reservada(o).
+palabra_reservada(no).
+palabra_reservada(mayor).
+palabra_reservada(menor).
+palabra_reservada(que).
+palabra_reservada(con).
+palabra_reservada(de).
+palabra_reservada(a).
+
 % gramatica dcg para los cinco formatos de consulta
 consulta_dcg(ternas(M))     --> [ternas, con], nombre_dcg(M).
 consulta_dcg(puentes(M, B)) --> [puentes, de], nombre_dcg(M), [a], nombre_dcg(B).
@@ -82,7 +94,7 @@ consulta_dcg(cuantas(Cond)) --> palabra_cuantas, [cartas, con], cond_o(Cond).
 palabra_cuantas --> [cuantas].
 palabra_cuantas --> ['cuántas'].
 
-nombre_dcg(N) --> [N], { atom(N) }.
+nombre_dcg(N) --> [N], { atom(N), \+ palabra_reservada(N) }.
 
 % niveles de precedencia sin recursion por la izquierda: no > y > o
 cond_o(C1 o C2) --> cond_y(C1), [o], cond_o(C2).
@@ -94,12 +106,15 @@ cond_y(C)       --> cond_no(C).
 cond_no(no C)   --> [no], cond_no(C).
 cond_no(C)      --> cond_simple(C).
 
-cond_simple(Car > Val) --> caracteristica_dcg(Car), [mayor, que], valor_dcg(Val).
-cond_simple(Car < Val) --> caracteristica_dcg(Car), [menor, que], valor_dcg(Val).
-cond_simple(Car = Val) --> caracteristica_dcg(Car), valor_dcg(Val).
+cond_simple(Car > Val) --> caracteristica_dcg(Car), [mayor, que], valor_dcg(Car, Val).
+cond_simple(Car < Val) --> caracteristica_dcg(Car), [menor, que], valor_dcg(Car, Val).
+cond_simple(Car = Val) --> caracteristica_dcg(Car), valor_dcg(Car, Val).
 
 caracteristica_dcg(nivel)    --> [nivel].
 caracteristica_dcg(atributo) --> [atributo].
 caracteristica_dcg(poder)    --> [poder].
 
-valor_dcg(V) --> [V], { number(V) ; atom(V) }.
+% valida el tipo del valor segun la caracteristica para rechazar entradas mal formadas
+valor_dcg(nivel, V)    --> [V], { integer(V) }.
+valor_dcg(poder, V)    --> [V], { integer(V) }.
+valor_dcg(atributo, V) --> [V], { atom(V), \+ palabra_reservada(V) }.
