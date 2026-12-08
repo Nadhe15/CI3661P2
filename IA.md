@@ -1,5 +1,18 @@
 # Declaración de Uso de IA
 
+## Nadheska
+
+**Herramientas utilizadas y propósito:**  
+Se utilizó un asistente de IA en el editor como apoyo para estructurar los módulos del proyecto (`mundo_chiquito.pl`, `nucleo.pl`, `validacion.pl`, `archivos.pl`), redactar casos de prueba en `pruebas.pl`, diseñar el mazo propio `mazos/olimpo.pl` y revisar la redacción de `DECISIONES.md` y `README.md`.
+
+**Ejemplos concretos de sugerencias revisadas y corregidas:**  
+1. **Orden de términos en `errores_mazo/1` dentro de las pruebas:** Al escribir la prueba de los nueve errores de validación sobre `mazos/invalido_validacion.pl`, ordenar la lista esperada alfabéticamente a mano no coincide con `sort/2` porque Prolog ordena compuestos primero por aridad y luego por functor; se corrigió normalizando la lista esperada con `sort/2`.
+2. **Guardado de nombres con acentos en `guardar_mazo/1`:** Usar `write/2` simple pierde comillas en átomos como `'semilla_de_aflicción'`; se cambió a `writeq/2` con `encoding(utf8)` para que `cargar_mazo/1` reconstruya exactamente la misma base de conocimiento.
+
+---
+
+## Samuel Sanabria
+
 **Herramientas utilizadas y propósito:**  
 Se utilizó un asistente de IA integrado en el editor (Antigravity) como apoyo para diseñar la búsqueda en anchura en `busqueda.pl`, estructurar la evaluación de condiciones y la DCG de consultas en `consultas.pl`, escribir casos de prueba en `pruebas.pl` y revisar la redacción de `DECISIONES.md`.
 

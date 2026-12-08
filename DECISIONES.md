@@ -1,5 +1,41 @@
 # Decisiones de Arquitectura
 
+## Nadheska
+
+### D1. Unicidad, orden y manejo de copias en `terna/3` y `mundo_chiquito/0`
+
+**Contexto:**  
+El predicado `mundo_chiquito/0` en `nucleo.pl` debe imprimir todas las jugadas válidas `(M, P, B)` una por línea, sin repetidos y en orden lexicográfico, respetando la regla de copias: `B` solo puede tener el mismo nombre que `M` si esa carta también está en el mazo (`en_mazo/2` con al menos una copia), y ningún conjuro puede entrar en una terna. Si solo se imprimieran soluciones con un ciclo de fallo (`terna(M, P, B), write(...), fail`), aparecerían duplicados cada vez que haya hechos repetidos en `en_mano/1` o `en_mazo/2`, entradas duplicadas en el catálogo o cláusulas solapadas en `compatibles/2`, y además saldrían en el orden de carga de los hechos en vez de orden lexicográfico.
+
+**Opciones:**  
+1. Usar `setof/3` para obtener las ternas ordenadas y sin repetidos. El problema es que `setof/3` falla cuando no existe ninguna terna válida, obligando a agregar una rama extra para el caso vacío.
+2. Recolectar las soluciones con `findall/3`, ordenar y eliminar duplicados en un solo paso con `sort/2`, e imprimir la lista resultante recursivamente con `imprimir_ternas/1`.
+
+**Decisión:**  
+Elegimos la segunda opción en `nucleo.pl`. Para `compatibles/2` usamos el auxiliar `coincide/3` que suma `1` por cada característica igual y exige `Total =:= 1` junto con `A \= B`, consultando `mostro/4` para ambos lados (lo que excluye conjuros automáticamente). En `terna/3` verificamos `en_mano(M)`, `esta_en_mazo(P)` y `esta_en_mazo(B)` (con copias enteras mayores a 0), garantizando que `B = M` solo se acepte cuando `M` también tiene copias en el mazo.
+
+**Consecuencias:**  
+`mundo_chiquito/0` siempre tiene éxito aunque no haya ternas, nunca imprime duplicados y mantiene el orden lexicográfico exacto sin necesidad de cortes en `nucleo.pl`. Como desventaja se guarda la lista completa de ternas en memoria antes de imprimir, lo cual no afecta el rendimiento para mazos normales.
+
+---
+
+### D2. Recolección de errores en `errores_mazo/1`, `findall/3` y negación segura
+
+**Contexto:**  
+En `validacion.pl`, `errores_mazo(Es)` debe devolver la lista ordenada (con `sort/2`) de todos los errores del catálogo, el mazo y la mano actuales, y `mazo_valido/0` debe tener éxito únicamente cuando esa lista está vacía.
+
+**Opciones:**  
+1. Validar cada categoría en predicados separados y unir los resultados con varios `findall/3` y `append/3`, lo que alarga el código y dificulta agregar nuevas reglas.
+2. Definir un predicado `error_mazo/1` con una cláusula declarativa por cada tipo de error, recolectar todas las soluciones con un solo `findall(Error, error_mazo(Error), Lista)` y depurar duplicados y orden con `sort/2`.
+
+**Decisión:**  
+Elegimos la segunda opción en `validacion.pl`. Cada regla de `error_mazo/1` primero instancia las variables a partir de los hechos (`en_mazo/2`, `en_mano/1`, `mostro/4` o `en_catalogo/1`) y recién después aplica la negación `\+` (por ejemplo `en_mazo(Nombre, _), \+ en_catalogo(Nombre)` o `mostro(Nombre, _, Atributo, _), \+ atributo_permitido(Atributo)`).
+
+**Consecuencias:**  
+El código queda modular y sin cortes, y `sort/2` elimina automáticamente los repetidos que producen reglas como `repetida_en_mazo/1` o `duplicada/1`. Además se evita la negación insegura: si se llamara `\+ en_catalogo(Nombre)` antes de instanciar `Nombre`, Prolog evaluaría si existe alguna carta en el catálogo y fallaría siempre mientras el catálogo no esté vacío, sin reportar nunca cartas desconocidas.
+
+---
+
 ## Samuel Sanabria (20-10591)
 
 ### D3. Diseño de la DCG de consultas, precedencia de operadores y recursión por la izquierda

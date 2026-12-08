@@ -27,9 +27,8 @@ equilibradas y modulares:
 ### Parte 2 — Samuel
 - `busqueda.pl` (Sección 3.2): `cadena_minima/3` con búsqueda en anchura (BFS).
 - `consultas.pl` (Sección 3.5): operadores `op/3` (`no`, `y`, `o`), evaluación de condiciones `cartas/2` y DCG `leer_consulta/2`.
-- `pruebas.pl`: agregar pruebas `plunit` de `cadena_minima/3`, `cartas/2` y precedencia de `leer_consulta/2`.
-- `DECISIONES.md`: completar ADR 3 (DCG, precedencia y recursión por la izquierda) y ADRs opcionales si aplica.
-- Verificación final con `pruebas_proyecto2.pl` y creación del tag `entrega`.
+- `pruebas.pl`: pruebas `plunit` de `cadena_minima/3`, `cartas/2` y precedencia de `leer_consulta/2`.
+- `DECISIONES.md`: ADR 3 (DCG, precedencia y recursión por la izquierda) y ADR 4 (frontera en búsqueda en anchura).
 
 ---
 
@@ -38,17 +37,17 @@ equilibradas y modulares:
 ```text
 .
 ├── mundo_chiquito.pl      # Punto de entrada principal
-├── nucleo.pl              # (Nadhe) compatibles/2, terna/3, mundo_chiquito/0, puentes/3
-├── validacion.pl          # (Nadhe) errores_mazo/1, mazo_valido/0
-├── archivos.pl            # (Nadhe) cargar_mazo/1, guardar_mazo/1
-├── busqueda.pl            # (Samuel) cadena_minima/3 (BFS)
-├── consultas.pl           # (Samuel) op/3, cartas/2, leer_consulta/2 (DCG)
+├── nucleo.pl              # compatibles/2, terna/3, mundo_chiquito/0, puentes/3
+├── validacion.pl          # errores_mazo/1, mazo_valido/0
+├── archivos.pl            # cargar_mazo/1, guardar_mazo/1
+├── busqueda.pl            # cadena_minima/3
+├── consultas.pl           # op/3, cartas/2, leer_consulta/2
 ├── pruebas.pl             # Pruebas unitarias con plunit
 ├── mazos/
 │   ├── mitakihara.pl      # Mazo válido de ejemplo
 │   ├── invalido_validacion.pl  # Mazo de ejemplo con 9 errores
-│   └── olimpo.pl          # Mazo propio original (9 ternas)
-├── DECISIONES.md          # Decisiones de diseño (ADR)
+│   └── olimpo.pl          # Mazo propio original
+├── DECISIONES.md          # Decisiones de diseño
 ├── IA.md                  # Registro de uso de IA
 └── README.md              # Este archivo
 ```
@@ -83,7 +82,7 @@ Ps = [mami].
 swipl -g run_tests -t halt pruebas.pl
 ```
 
-Y cuando tengan `pruebas_proyecto2.pl` en la raíz del repositorio:
+Pruebas públicas:
 ```bash
 swipl -g run_tests -t halt pruebas_proyecto2.pl
 ```
