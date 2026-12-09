@@ -1,7 +1,7 @@
 # Proyecto 2 — Mundo Chiquito en Prolog
 
-**Materia:** CI-3661 — Laboratorio de Lenguajes de Programación I (Sep–Dic 2026)  
-**Integrantes:** Nadheska  y Samuel
+Materia: CI-3661 — Laboratorio de Lenguajes de Programación I (Sep–Dic 2026)  
+Integrantes: Nadheska García (19-10054) y Samuel Sanabria (20-10591)
 
 Herramienta en SWI-Prolog 9 para duelistas de *Duelo de Mostros*: carga y guarda
 mazos desde archivos `.pl`, valida reglas de construcción, calcula todas las jugadas

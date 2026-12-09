@@ -21,8 +21,8 @@ test(cadena_minima_directa_y_puente) :-
     C == [madoka, mami, homura].
 
 test(cadena_minima_sin_camino_falla,
-     [setup(assertz(mostro(aislado_test, 11, divino, 9950))),
-      cleanup(retract(mostro(aislado_test, 11, divino, 9950))),
+     [setup(assertz(user:mostro(aislado_test, 11, divino, 9950))),
+      cleanup(retract(user:mostro(aislado_test, 11, divino, 9950))),
       fail]) :-
     cadena_minima(madoka, aislado_test, _).
 
@@ -110,16 +110,16 @@ test(puentes_ordenados_y_vacio, [setup(cargar_mazo('mazos/mitakihara.pl'))]) :-
 
 test(mundo_chiquito_orden_y_sin_duplicados, [cleanup(limpiar_mazo)]) :-
     limpiar_mazo,
-    assertz(mostro(uno, 5, luz, 2100)),
-    assertz(mostro(dos, 7, luz, 2400)),
-    assertz(mostro(tres, 7, viento, 2500)),
-    assertz(en_mazo(uno, 1)),
-    assertz(en_mazo(dos, 1)),
-    assertz(en_mazo(tres, 1)),
-    assertz(en_mano(uno)),
-    assertz(en_mano(uno)),
-    assertz(en_mano(dos)),
-    assertz(en_mano(tres)),
+    assertz(user:mostro(uno, 5, luz, 2100)),
+    assertz(user:mostro(dos, 7, luz, 2400)),
+    assertz(user:mostro(tres, 7, viento, 2500)),
+    assertz(user:en_mazo(uno, 1)),
+    assertz(user:en_mazo(dos, 1)),
+    assertz(user:en_mazo(tres, 1)),
+    assertz(user:en_mano(uno)),
+    assertz(user:en_mano(uno)),
+    assertz(user:en_mano(dos)),
+    assertz(user:en_mano(tres)),
     with_output_to(string(Salida), mundo_chiquito),
     Salida == "dos tres dos\ndos uno dos\ntres dos tres\ntres dos uno\nuno dos tres\nuno dos uno\n".
 
