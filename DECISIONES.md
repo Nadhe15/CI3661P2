@@ -1,6 +1,6 @@
 # Decisiones de Arquitectura
 
-## Nadheska
+## Nadheska García (19-10054)
 
 ### D1. Unicidad, orden y manejo de copias en `terna/3` y `mundo_chiquito/0`
 
